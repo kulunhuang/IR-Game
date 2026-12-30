@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ir-university-boardgame
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python server.py
+    healthCheckPath: /api/leaderboard
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"

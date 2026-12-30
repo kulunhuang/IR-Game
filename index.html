@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="wood">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大學之道：IR 校務治理桌遊</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 大廳畫面 -->
+  <div id="lobby-screen" class="screen active">
+    <div class="lobby-container">
+      <header class="lobby-header">
+        <h1>🏛️ 大學之道：IR 校務治理桌遊</h1>
+        <p class="subtitle">
+          模擬大學治理情境，透過數據分析與策略權衡，在資源有限的校務賽局中，走出自己的大學之道！
+        </p>
+      </header>
+
+      <div class="lobby-grid lobby-grid-with-lb">
+        <!-- 左欄：遊戲設定 + 參賽大學 -->
+        <div class="lobby-left-col">
+          <section class="lobby-card">
+            <h2>1. 遊戲設定與模式</h2>
+
+            <div class="setting-row">
+              <div class="goal-card selected" style="cursor:default;">
+                <div class="goal-card-head">⚖️ 獲勝目標：綜合治理總分</div>
+                <div class="goal-card-desc">均衡計算學生數、財務盈餘、學校排名三項指標相對於初始值的總成長率！</div>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <label class="setting-label">遊戲回合數（總輪數）</label>
+              <div class="round-options">
+                <button class="round-btn" data-rounds="6">6 輪（快玩）</button>
+                <button class="round-btn active" data-rounds="8">8 輪（標準）</button>
+                <button class="round-btn" data-rounds="10">10 輪（深入）</button>
+              </div>
+            </div>
+
+            <div class="mode-tabs">
+              <button class="mode-tab active" data-mode="local">🖥️ 本機遊玩（單機 AI / 熱座）</button>
+              <button class="mode-tab" data-mode="online">🌐 線上多人房間</button>
+            </div>
+
+            <div id="online-panel" class="online-panel hidden">
+              <div class="online-row">
+                <input id="online-nickname" type="text" placeholder="輸入你的大學或暱稱（例如：國立領航大學）" maxlength="12" />
+              </div>
+              <div class="online-actions">
+                <button id="btn-create-room" class="btn btn-rose">建立新房間</button>
+                <div class="join-group">
+                  <input id="room-code-input" type="text" placeholder="輸入 4 碼房號" maxlength="6" />
+                  <button id="btn-join-room" class="btn btn-soft">加入房間</button>
+                </div>
+              </div>
+              <div id="online-room-status" class="online-status hidden">
+                <div class="room-code-display">
+                  房間代碼：<strong id="display-room-code">----</strong>
+                  <span class="room-hint">分享此代碼給朋友加入（最多 4 人）</span>
+                </div>
+                <div id="online-member-list" class="member-list"></div>
+              </div>
+              <p class="small-note">💡 線上多人房間需透過 <code>python server.py</code> 啟動伺服器使用；單機或同螢幕遊玩請選「本機遊玩」。</p>
+            </div>
+
+            <div class="lobby-quick-links">
+              <button id="btn-lobby-rules" class="btn btn-outline">❓ 玩法說明</button>
+              <button id="btn-lobby-codex" class="btn btn-outline">📖 IR 知識圖鑑</button>
+              <button id="btn-lobby-mute" class="btn btn-outline" title="開關遊戲音效">🔊 音效</button>
+            </div>
+          </section>
+
+          <section class="lobby-card">
+            <div class="card-header-row">
+              <h2>2. 參賽大學與專屬圖示（1–4 人）</h2>
+              <div class="player-count-ctrl">
+                <span>人數：</span>
+                <button class="count-btn" data-count="1">1</button>
+                <button class="count-btn active" data-count="2">2</button>
+                <button class="count-btn" data-count="3">3</button>
+                <button class="count-btn" data-count="4">4</button>
+              </div>
+            </div>
+            <p class="small-note">所有玩家規則與起始數值完全公平！挑選專屬圖示，在地圖上一眼辨識所在位置。</p>
+
+            <div id="player-setup-list" class="player-setup-list"></div>
+
+            <div id="resume-box" class="hidden" style="margin-top:14px; display:flex; gap:8px;">
+              <button id="btn-resume-game" class="btn btn-mint" style="flex:1;">▶️ 繼續上次進度</button>
+              <button id="btn-clear-save" class="btn btn-outline" title="清除自動存檔">🗑️ 清除存檔</button>
+            </div>
+
+            <button id="btn-start-game" class="btn btn-start">🚀 開始經營大學！</button>
+          </section>
+        </div>
+
+        <!-- 右欄：全國高教辦學排行榜（今日 / 本週 / 本月 / 總榜） -->
+        <section class="lobby-card lobby-leaderboard-section">
+          <div class="lb-header-row">
+            <div>
+              <h2>🏆 全國高教辦學排行榜</h2>
+              <p class="small-note" style="margin-bottom:0;">完賽自動登錄真人成績，搶下今日與本週榜首！</p>
+            </div>
+            <div class="lb-period-tabs" id="lb-period-tabs">
+              <button class="lb-period-btn active" data-period="today">🔥 今日</button>
+              <button class="lb-period-btn" data-period="week">📅 本週</button>
+              <button class="lb-period-btn" data-period="month">🗓️ 本月</button>
+              <button class="lb-period-btn" data-period="all">👑 總榜</button>
+            </div>
+          </div>
+
+          <div id="lobby-lb-body" class="lobby-lb-body"></div>
+
+          <div id="lobby-lb-mybest" class="lobby-lb-mybest"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主遊戲畫面（粉彩手繪桌遊風：擲骰在中央、玩家資訊在右側） -->
+  <div id="game-screen" class="screen">
+    <main class="game-layout">
+      <!-- 左側 5x5 環狀學年度行事曆地圖 (16 格) -->
+      <section class="board-wrapper">
+        <div id="board-grid" class="board-grid">
+          <!-- 中央 3x3 粉彩校園風景插畫 + 擲骰主操作區 -->
+          <div class="board-center">
+            <!-- 溫潤手繪大學校園風景背景 SVG（行政鐘樓、學院兩翼、綠茵廣場與步道） -->
+            <div class="campus-scenery-bg" aria-hidden="true">
+              <svg viewBox="0 0 600 480" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" style="stop-color: var(--svg-sky-1, #efe5d1)"/>
+                    <stop offset="55%" style="stop-color: var(--svg-sky-2, #f7f3e6)"/>
+                    <stop offset="100%" style="stop-color: var(--svg-sky-3, #e6efe6)"/>
+                  </linearGradient>
+                  <linearGradient id="lawnGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" style="stop-color: var(--svg-lawn-1, #a8cca0)"/>
+                    <stop offset="100%" style="stop-color: var(--svg-lawn-2, #7aa87e)"/>
+                  </linearGradient>
+                  <linearGradient id="pathGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f3eadb"/>
+                    <stop offset="100%" stop-color="#e3d5be"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- 天空 -->
+                <rect width="600" height="480" fill="url(#skyGrad)"/>
+
+                <!-- 太陽與微光 -->
+                <circle cx="495" cy="76" r="46" fill="#fde68a" opacity="0.48"/>
+                <circle cx="495" cy="76" r="30" fill="#f7ca62" opacity="0.82"/>
+
+                <!-- 柔白雲朵 -->
+                <g fill="#ffffff" opacity="0.85">
+                  <ellipse cx="122" cy="70" rx="52" ry="18"/>
+                  <ellipse cx="152" cy="60" rx="32" ry="16"/>
+                  <ellipse cx="408" cy="112" rx="50" ry="16"/>
+                  <ellipse cx="382" cy="105" rx="26" ry="13"/>
+                </g>
+
+                <!-- 遠方山丘 -->
+                <path d="M0 305 Q140 220 295 288 T600 262 L600 480 L0 480 Z" style="fill: var(--svg-hill, #c4d9c3)" opacity="0.7"/>
+                <path d="M0 326 Q180 265 360 315 T600 296 L600 480 L0 480 Z" fill="#b3cca8" opacity="0.6"/>
+
+                <!-- 校園大草坪 -->
+                <rect x="0" y="330" width="600" height="150" fill="url(#lawnGrad)"/>
+
+                <!-- 中央廣場石磚步道 -->
+                <polygon points="274,330 326,330 422,480 178,480" fill="url(#pathGrad)" opacity="0.92"/>
+                <line x1="252" y1="364" x2="348" y2="364" stroke="#d5c3a6" stroke-width="2" opacity="0.7"/>
+                <line x1="230" y1="400" x2="370" y2="400" stroke="#d5c3a6" stroke-width="2" opacity="0.7"/>
+                <line x1="205" y1="438" x2="395" y2="438" stroke="#d5c3a6" stroke-width="2" opacity="0.7"/>
+
+                <!-- 大學建築群（左右學院兩翼＋中央行政鐘樓） -->
+                <g opacity="0.94">
+                  <!-- 左翼教學樓 -->
+                  <rect x="92" y="238" width="166" height="94" rx="4" fill="#fffaf0" stroke="#bfa282" stroke-width="2"/>
+                  <polygon points="82,240 175,198 268,240" style="fill: var(--svg-roof, #c86d44); stroke: var(--svg-roof-stroke, #9c4d2b)" stroke-width="2"/>
+                  <g fill="#cfe2e8" stroke="#b69877" stroke-width="1.5">
+                    <rect x="112" y="256" width="22" height="30" rx="11"/>
+                    <rect x="148" y="256" width="22" height="30" rx="11"/>
+                    <rect x="184" y="256" width="22" height="30" rx="11"/>
+                    <rect x="220" y="256" width="22" height="30" rx="11"/>
+                    <rect x="112" y="296" width="22" height="22" rx="3"/>
+                    <rect x="148" y="296" width="22" height="22" rx="3"/>
+                    <rect x="184" y="296" width="22" height="22" rx="3"/>
+                    <rect x="220" y="296" width="22" height="22" rx="3"/>
+                  </g>
+
+                  <!-- 右翼圖書館與展演廳 -->
+                  <rect x="342" y="238" width="166" height="94" rx="4" fill="#fffaf0" stroke="#bfa282" stroke-width="2"/>
+                  <polygon points="332,240 425,198 518,240" style="fill: var(--svg-roof, #c86d44); stroke: var(--svg-roof-stroke, #9c4d2b)" stroke-width="2"/>
+                  <g fill="#cfe2e8" stroke="#b69877" stroke-width="1.5">
+                    <rect x="358" y="256" width="22" height="30" rx="11"/>
+                    <rect x="394" y="256" width="22" height="30" rx="11"/>
+                    <rect x="430" y="256" width="22" height="30" rx="11"/>
+                    <rect x="466" y="256" width="22" height="30" rx="11"/>
+                    <rect x="358" y="296" width="22" height="22" rx="3"/>
+                    <rect x="394" y="296" width="22" height="22" rx="3"/>
+                    <rect x="430" y="296" width="22" height="22" rx="3"/>
+                    <rect x="466" y="296" width="22" height="22" rx="3"/>
+                  </g>
+
+                  <!-- 中央行政大樓與鐘樓 -->
+                  <rect x="252" y="138" width="96" height="194" rx="5" fill="#fef5e4" stroke="#b59470" stroke-width="2.5"/>
+                  <polygon points="300,66 244,142 356,142" style="fill: var(--svg-roof, #c86d44); stroke: var(--svg-roof-stroke, #9c4d2b)" stroke-width="2.5"/>
+                  <!-- 屋頂小旗桿 -->
+                  <line x1="300" y1="66" x2="300" y2="42" stroke="#8a6c4c" stroke-width="2.5" stroke-linecap="round"/>
+                  <polygon points="300,42 326,49 300,56" fill="#2e6f5e"/>
+
+                  <!-- 鐘面 -->
+                  <circle cx="300" cy="178" r="20" fill="#ffffff" stroke="#b59470" stroke-width="2.5"/>
+                  <line x1="300" y1="178" x2="300" y2="165" stroke="#5a4532" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="300" y1="178" x2="310" y2="182" stroke="#5a4532" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="300" cy="178" r="2.5" fill="#b86617"/>
+
+                  <!-- 正門古典廊柱與拱門 -->
+                  <polygon points="246,246 300,214 354,246" fill="#fffaf0" stroke="#b59470" stroke-width="2"/>
+                  <rect x="262" y="246" width="8" height="86" fill="#efe2cc"/>
+                  <rect x="330" y="246" width="8" height="86" fill="#efe2cc"/>
+                  <path d="M278,332 L278,284 Q300,262 322,284 L322,332 Z" fill="#8d6242" stroke="#6f4a2e" stroke-width="2"/>
+                  <!-- 台階 -->
+                  <rect x="266" y="328" width="68" height="8" rx="2" fill="#e5d6be"/>
+                </g>
+
+                <!-- 兩側校園林蔭大樹 -->
+                <g opacity="0.92">
+                  <rect x="52" y="316" width="10" height="36" fill="#7c5b40"/>
+                  <circle cx="57" cy="296" r="32" fill="#63966e"/>
+                  <circle cx="38" cy="306" r="20" fill="#76ab7d"/>
+                  <circle cx="76" cy="308" r="18" fill="#52825e"/>
+
+                  <rect x="536" y="316" width="10" height="36" fill="#7c5b40"/>
+                  <circle cx="541" cy="296" r="32" fill="#63966e"/>
+                  <circle cx="520" cy="308" r="20" fill="#52825e"/>
+                  <circle cx="560" cy="306" r="18" fill="#76ab7d"/>
+
+                  <rect x="132" y="352" width="8" height="24" fill="#7c5b40"/>
+                  <circle cx="136" cy="340" r="20" fill="#84b583"/>
+                  <rect x="462" y="352" width="8" height="24" fill="#7c5b40"/>
+                  <circle cx="466" cy="340" r="20" fill="#84b583"/>
+                </g>
+
+                <!-- 飄落校園葉片與花瓣 -->
+                <g opacity="0.65">
+                  <ellipse cx="96" cy="148" rx="5" ry="2.8" transform="rotate(-24 96 148)" fill="#e89a65"/>
+                  <ellipse cx="448" cy="162" rx="5" ry="2.8" transform="rotate(28 448 162)" fill="#e89a65"/>
+                  <ellipse cx="188" cy="112" rx="4.5" ry="2.5" transform="rotate(15 188 112)" fill="#88b88a"/>
+                  <ellipse cx="524" cy="224" rx="4.5" ry="2.5" transform="rotate(-18 524 224)" fill="#88b88a"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 中央上方：本局目標 & 本輪大環境事件 -->
+            <div class="center-event-glass">
+              <div class="center-top-strip">
+                <span id="badge-goal" class="pastel-pill pill-goal">目標：綜合治理總分</span>
+              </div>
+              <div id="ge-title" class="ge-title-center"></div>
+              <div id="ge-pcts" class="ge-pcts" style="justify-content:center;"></div>
+            </div>
+
+            <!-- 中央核心：3D 立體骰子與擲骰按鈕 -->
+            <div class="center-dice-glass">
+              <div id="turn-indicator" class="turn-indicator"></div>
+              <div class="dice-inline-row">
+                <div class="dice-scene" id="dice-scene" title="點擊右側按鈕擲出立體骰子">
+                  <div class="dice-cube-3d" id="dice-cube-3d">
+                    <!-- 1點 (紅大點) -->
+                    <div class="cube-face face-1"><span class="pip pip-red pip-lg"></span></div>
+                    <!-- 2點 -->
+                    <div class="cube-face face-2"><span class="pip tl"></span><span class="pip br"></span></div>
+                    <!-- 3點 -->
+                    <div class="cube-face face-3"><span class="pip tl"></span><span class="pip mc"></span><span class="pip br"></span></div>
+                    <!-- 4點 (台灣傳統四紅點) -->
+                    <div class="cube-face face-4"><span class="pip pip-red tl"></span><span class="pip pip-red tr"></span><span class="pip pip-red bl"></span><span class="pip pip-red br"></span></div>
+                    <!-- 5點 -->
+                    <div class="cube-face face-5"><span class="pip tl"></span><span class="pip tr"></span><span class="pip mc"></span><span class="pip bl"></span><span class="pip br"></span></div>
+                    <!-- 6點 -->
+                    <div class="cube-face face-6"><span class="pip tl"></span><span class="pip tr"></span><span class="pip ml"></span><span class="pip mr"></span><span class="pip bl"></span><span class="pip br"></span></div>
+                  </div>
+                </div>
+                <button id="btn-roll" class="btn btn-dice-rose">擲骰子</button>
+              </div>
+            </div>
+
+            <!-- 中央下方：常駐營運機制說明 -->
+            <div class="center-bottom-glass">
+              <div class="rules-box-glass">
+                <div class="rule-line">💹 <strong>利息收入（每輪）</strong>：依留存資金 <strong>財務 +3%</strong></div>
+                <div class="rule-line">💰 <strong>學費收入（9月/3月）</strong>：依學生數 <strong>財務 +N%</strong>（每 1,000 人 +2%）</div>
+                <div class="rule-line">🏆 <strong>學校排名（每年 9月）</strong>：依排名 <strong>學生數 +N%</strong>（每 100 分 +1%）</div>
+              </div>
+              <div id="insight-box" class="insight-box hidden">
+                <span class="insight-icon">💡</span>
+                <p id="latest-insight-text"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側粉白側欄：玩家資訊（大學排行）+ 遊戲紀錄 -->
+      <aside class="side-panel">
+        <!-- 頂部完整標題與下方控制按鈕 -->
+        <div class="side-header-card">
+          <div class="side-title-full">🏛️ 大學之道：IR 校務治理桌遊</div>
+          <div class="side-sub-row">
+            <div class="side-badges">
+              <span id="badge-round" class="round-tag">第 1 / 8 輪</span>
+              <span id="badge-room" class="room-tag hidden">房號：----</span>
+            </div>
+            <div class="side-top-btns">
+              <button id="btn-toggle-mute" class="mini-pill-btn" title="音效開關">🔊</button>
+              <button id="btn-open-codex" class="mini-pill-btn">圖鑑</button>
+              <button id="btn-open-rules" class="mini-pill-btn">說明</button>
+              <button id="btn-back-lobby" class="mini-pill-btn">離開</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側雙頁籤（參賽大學 / 遊戲紀錄） -->
+        <div class="side-tabs">
+          <button class="side-tab active" id="stab-players">參賽大學</button>
+          <button class="side-tab" id="stab-log">遊戲紀錄</button>
+        </div>
+
+        <!-- 頁籤內容區 -->
+        <div class="side-tab-body">
+          <div id="panel-players" class="tab-pane">
+            <div id="leaderboard-list" class="side-players-list"></div>
+          </div>
+
+          <div id="panel-log" class="tab-pane hidden">
+            <div id="game-log" class="game-log"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 互動彈窗 -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-content" class="modal-content"></div>
+  </div>
+
+  <script type="module" src="js/ui.js"></script>
+</body>
+</html>
